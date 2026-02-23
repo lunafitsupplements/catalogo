@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FitnessMarket — Catálogo (JSON) + Buscador + Export</title>
+    <meta
+      name="description"
+      content="Catálogo de FitnessMarket con buscador y exportación CSV desde endpoints products.json."
+    />
+
+    <style>
+      :root {
+        --bg: #0b1220;
+        --panel: rgba(255, 255, 255, 0.06);
+        --panel2: rgba(255, 255, 255, 0.09);
+        --border: rgba(255, 255, 255, 0.12);
+        --text: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.68);
+        --muted2: rgba(255, 255, 255, 0.52);
+        --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        --radius: 16px;
+        --radius2: 22px;
+        --ok: #2ee59d;
+        --bad: #ff5b6e;
+        --warn: #ffcc66;
+        --focus: rgba(120, 153, 255, 0.35);
+
+        --maxw: 1200px;
+        --gap: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Arial,
+          "Noto Sans",
+          "Apple Color Emoji",
+          "Segoe UI Emoji";
+        color: var(--text);
+        background:
+          radial-gradient(
+            900px 500px at 10% 0%,
+            rgba(115, 130, 255, 0.2),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 500px at 90% 10%,
+            rgba(46, 229, 157, 0.14),
+            transparent 60%
+          ),
+          radial-gradient(
+            800px 600px at 50% 90%,
+            rgba(255, 91, 110, 0.12),
+            transparent 65%
+          ),
+          linear-gradient(180deg, #070b13 0%, #0b1220 40%, #070b13 100%);
+        overflow-x: hidden;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .wrap {
+        max-width: var(--maxw);
+        margin: 0 auto;
+        padding: 24px 16px 40px;
+      }
+
+      /* Header */
+      .hero {
+        display: grid;
+        gap: 14px;
+        padding: 18px;
+        border: 1px solid var(--border);
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.08),
+          rgba(255, 255, 255, 0.04)
+        );
+        border-radius: var(--radius2);
+        box-shadow: var(--shadow);
+        position: sticky;
+        top: 12px;
+        z-index: 20;
+        backdrop-filter: blur(12px);
+      }
+
+      .heroTop {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 240px;
+      }
+      .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        background:
+          radial-gradient(
+            10px 10px at 30% 30%,
+            rgba(255, 255, 255, 0.9),
+            rgba(255, 255, 255, 0) 60%
+          ),
+          linear-gradient(
+            135deg,
+            rgba(115, 130, 255, 0.9),
+            rgba(46, 229, 157, 0.9)
+          );
+        box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        flex: 0 0 auto;
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 16px;
+        letter-spacing: 0.2px;
+        line-height: 1.1;
+      }
+      .brand p {
+        margin: 3px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .badgeRow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+      .badge {
+        font-size: 12px;
+        color: var(--muted);
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.04);
+        padding: 6px 10px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      /* Search bar */
+      .bar {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .searchWrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: rgba(0, 0, 0, 0.18);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+      }
+
+      .searchIcon {
+        width: 18px;
+        height: 18px;
+        opacity: 0.75;
+        flex: 0 0 auto;
+      }
+
+      #fmSearch {
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: var(--text);
+        font-size: 14px;
+        padding: 2px 0;
+      }
+      #fmSearch::placeholder {
+        color: rgba(255, 255, 255, 0.45);
+      }
+
+      .btn {
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        padding: 10px 12px;
+        border-radius: 14px;
+        cursor: pointer;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition:
+          transform 0.08s ease,
+          background 0.2s ease,
+          border-color 0.2s ease;
+        user-select: none;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(255, 255, 255, 0.18);
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 4px var(--focus);
+      }
+
+      .btn.primary {
+        background: linear-gradient(
+          135deg,
+          rgba(115, 130, 255, 0.95),
+          rgba(46, 229, 157, 0.85)
+        );
+        border-color: rgba(255, 255, 255, 0.22);
+        color: #081022;
+        font-weight: 700;
+      }
+      .btn.primary:hover {
+        filter: brightness(1.06);
+      }
+
+      .btn svg {
+        width: 16px;
+        height: 16px;
+        opacity: 0.95;
+      }
+
+      .statusRow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-top: 2px;
+      }
+
+      #fmStatus {
+        font-size: 12px;
+        color: var(--muted);
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.04);
+        padding: 6px 10px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #fmStatus.ok {
+        color: rgba(46, 229, 157, 0.92);
+        border-color: rgba(46, 229, 157, 0.35);
+        background: rgba(46, 229, 157, 0.08);
+      }
+      #fmStatus.bad {
+        color: rgba(255, 91, 110, 0.92);
+        border-color: rgba(255, 91, 110, 0.35);
+        background: rgba(255, 91, 110, 0.08);
+      }
+
+      .hint {
+        font-size: 12px;
+        color: var(--muted2);
+      }
+
+      /* Results grid */
+      #fmResults {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--gap);
+      }
+
+      @media (max-width: 1100px) {
+        #fmResults {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 780px) {
+        .bar {
+          grid-template-columns: 1fr;
+        }
+        #fmResults {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .badgeRow {
+          justify-content: flex-start;
+        }
+      }
+      @media (max-width: 420px) {
+        #fmResults {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Card */
+      .card {
+        border: 1px solid var(--border);
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.07),
+          rgba(255, 255, 255, 0.03)
+        );
+        border-radius: var(--radius);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.26);
+        overflow: hidden;
+        transition:
+          transform 0.12s ease,
+          border-color 0.2s ease,
+          background 0.2s ease;
+        min-height: 280px;
+      }
+      .card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255, 255, 255, 0.18);
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.09),
+          rgba(255, 255, 255, 0.035)
+        );
+      }
+
+      .cardLink {
+        display: block;
+        height: 100%;
+      }
+
+      .img {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: rgba(0, 0, 0, 0.22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transform: scale(1.02);
+      }
+
+      .noimg {
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 12px;
+      }
+
+      .content {
+        padding: 12px 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .title {
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        line-height: 1.2;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 34px;
+      }
+
+      .price {
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .meta {
+        font-size: 12px;
+        color: var(--muted);
+        min-height: 16px;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 2px;
+      }
+
+      .pill {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.74);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.04);
+        padding: 5px 8px;
+        border-radius: 999px;
+        line-height: 1;
+      }
+      .pill.ok {
+        color: rgba(46, 229, 157, 0.95);
+        border-color: rgba(46, 229, 157, 0.35);
+        background: rgba(46, 229, 157, 0.08);
+      }
+      .pill.bad {
+        color: rgba(255, 91, 110, 0.95);
+        border-color: rgba(255, 91, 110, 0.35);
+        background: rgba(255, 91, 110, 0.08);
+      }
+
+      /* Footer */
+      footer {
+        max-width: var(--maxw);
+        margin: 22px auto 0;
+        padding: 0 16px 26px;
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 12px;
+        text-align: center;
+      }
+
+      /* Reduced motion */
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+
+      .table-responsive {
+        border-radius: 0.5rem;
+        overflow: hidden;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="wrap">
+      <section class="hero">
+        <div class="bar">
+          <div class="searchWrap">
+            <!-- icon -->
+            <svg
+              class="searchIcon"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"
+                stroke="currentColor"
+                stroke-width="2"
+                opacity=".9"
+              />
+              <path
+                d="M16.5 16.5 21 21"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                opacity=".9"
+              />
+            </svg>
+            <input
+              id="fmSearch"
+              type="text"
+              placeholder="Ej: whey, creatina, ON, preworkout, colágeno..."
+              autocomplete="off"
+            />
+          </div>
+
+          <button
+            id="fmReload"
+            class="btn"
+            type="button"
+            title="Forzar recarga (sin cache)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M21 12a9 9 0 1 1-2.64-6.36"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <path
+                d="M21 3v7h-7"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            Recargar
+          </button>
+
+          <button
+            id="fmExport"
+            class="btn primary"
+            type="button"
+            title="Exporta resultados filtrados a CSV"
+          >
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 3v10"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <path
+                d="M8 9l4 4 4-4"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            Exportar CSV
+          </button>
+        </div>
+
+        <div class="statusRow">
+          <div id="fmStatus" class="">Listo…</div>
+          <div class="hint">
+            Tip: Puedes buscar por varias palabras: <b>whey vainilla</b> /
+            <b>creatina monohidrato</b>.
+          </div>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <main id="fmResults" aria-live="polite">
+        <div
+          style="
+            grid-column: 1/-1;
+            color: rgba(255, 255, 255, 0.6);
+            padding: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+          "
+        >
+          Cargando…
+        </div>
+      </main>
+    </div>
+
+    <footer>
+      Hecho con endpoints <code>products.json</code> de Shopify. Si ves error,
+      revisa consola (CORS) o recarga.
+    </footer>
+
+    <!-- Tu script -->
+    <script>
+      /* app.js — FitnessMarket catálogo + buscador + export CSV */
+
+      (() => {
+        // =========================
+        // Config
+        // =========================
+        const ENDPOINTS = [
+          {
+            key: "proteinas",
+            label: "Proteínas",
+            url: "https://fitnessmarket.mx/collections/proteinas/products.json?limit=250",
+          },
+          {
+            key: "creatinas",
+            label: "Creatinas",
+            url: "https://fitnessmarket.mx/collections/creatinas/products.json?limit=250",
+          },
+          {
+            key: "pre-entreno",
+            label: "Pre-entreno",
+            url: "https://fitnessmarket.mx/collections/pre-entreno/products.json?limit=250",
+          },
+          {
+            key: "vitaminas-y-minerales",
+            label: "Vitaminas y Minerales",
+            url: "https://fitnessmarket.mx/collections/vitaminas-y-minerales/products.json?limit=250",
+          },
+          {
+            key: "accesorios",
+            label: "Accesorios",
+            url: "https://fitnessmarket.mx/collections/accesorios/products.json?limit=250",
+          },
+          {
+            key: "precursores",
+            label: "Precursores",
+            url: "https://fitnessmarket.mx/collections/precursores/products.json?limit=250",
+          },
+          {
+            key: "probioticos",
+            label: "Probióticos",
+            url: "https://fitnessmarket.mx/collections/probioticos/products.json?limit=250",
+          },
+          {
+            key: "colageno",
+            label: "Colágeno",
+            url: "https://fitnessmarket.mx/collections/colageno/products.json?limit=250",
+          },
+        ];
+
+        const CACHE_KEY = "fm_products_cache_v1";
+        const CACHE_TTL_MS = 30 * 60 * 1000; // 30 min
+        const BASE_DOMAIN = "https://fitnessmarket.mx";
+
+        // =========================
+        // DOM
+        // =========================
+        const $ = (sel) => document.querySelector(sel);
+        const elSearch = $("#fmSearch");
+        const elReload = $("#fmReload");
+        const elExport = $("#fmExport");
+        const elStatus = $("#fmStatus");
+        const elResults = $("#fmResults");
+
+        // =========================
+        // State
+        // =========================
+        let allProducts = [];
+        let filteredProducts = [];
+
+        // =========================
+        // Helpers
+        // =========================
+        function setStatus(text, type = "info") {
+          elStatus.textContent = text;
+          elStatus.classList.remove("ok", "bad");
+          if (type === "ok") elStatus.classList.add("ok");
+          if (type === "bad") elStatus.classList.add("bad");
+        }
+
+        function debounce(fn, ms = 200) {
+          let t = null;
+          return (...args) => {
+            clearTimeout(t);
+            t = setTimeout(() => fn(...args), ms);
+          };
+        }
+
+        function safeNumber(n) {
+          const x = Number(n);
+          return Number.isFinite(x) ? x : null;
+        }
+
+        function moneyFromCents(cents) {
+          const v = safeNumber(cents);
+          if (v === null) return "";
+          return (v / 100).toLocaleString("es-MX", {
+            style: "currency",
+            currency: "MXN",
+          });
+        }
+
+        function firstVariant(p) {
+          return Array.isArray(p.variants) && p.variants.length
+            ? p.variants[0]
+            : null;
+        }
+
+        function mainImageUrl(p) {
+          if (p?.image?.src) return p.image.src;
+          if (Array.isArray(p?.images) && p.images[0]?.src)
+            return p.images[0].src;
+          return "";
+        }
+
+        function productUrl(p) {
+          // Shopify products.json trae "handle"
+          if (p?.handle) return `${BASE_DOMAIN}/products/${p.handle}`;
+          return BASE_DOMAIN;
+        }
+
+        function normalizeProducts(products, collectionLabel) {
+          if (!Array.isArray(products)) return [];
+          return products.map((p) => {
+            const v = firstVariant(p);
+            const price = v?.price ?? "";
+            const compareAt = v?.compare_at_price ?? "";
+            const available = v?.available ?? p?.available ?? null;
+
+            return {
+              id: p?.id ?? "",
+              title: p?.title ?? "",
+              vendor: p?.vendor ?? "",
+              product_type: p?.product_type ?? "",
+              handle: p?.handle ?? "",
+              tags: Array.isArray(p?.tags)
+                ? p.tags
+                : typeof p?.tags === "string"
+                  ? p.tags
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean)
+                  : [],
+              category: collectionLabel,
+              price: price,
+              compare_at_price: compareAt,
+              available: available,
+              image: mainImageUrl(p),
+              url: productUrl(p),
+            };
+          });
+        }
+
+        function dedupeById(items) {
+          const map = new Map();
+          for (const it of items) {
+            const key = it.id || it.handle || it.title + "|" + it.vendor;
+            if (!map.has(key)) map.set(key, it);
+          }
+          return Array.from(map.values());
+        }
+
+        function escapeHtml(s) {
+          return String(s ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+        }
+
+        function renderCards(list) {
+          if (!Array.isArray(list) || list.length === 0) {
+            elResults.innerHTML = `<div style="grid-column:1/-1;color:#666;padding:14px">Sin resultados.</div>`;
+            return;
+          }
+
+          elResults.innerHTML = list
+            .map((p) => {
+              const img = p.image
+                ? `<div class="img"><img loading="lazy" src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" /></div>`
+                : `<div class="img"><div class="noimg">Sin imagen</div></div>`;
+
+              const availability =
+                p.available === null
+                  ? `<span class="pill">Disponibilidad: —</span>`
+                  : p.available
+                    ? `<span class="pill ok">Disponible</span>`
+                    : `<span class="pill bad">Agotado</span>`;
+
+              const priceText =
+                p.price !== "" && p.price != null
+                  ? (() => {
+                      // Shopify suele dar price como string "999.00"
+                      const mx = Number(String(p.price).replace(",", "."));
+                      const formatted = Number.isFinite(mx)
+                        ? mx.toLocaleString("es-MX", {
+                            style: "currency",
+                            currency: "MXN",
+                          })
+                        : String(p.price);
+                      return formatted;
+                    })()
+                  : "";
+
+              const compareText =
+                p.compare_at_price &&
+                Number(p.compare_at_price) > Number(p.price)
+                  ? ` <span style="font-weight:700;color:#777;text-decoration:line-through;margin-left:6px;font-size:12px">${Number(p.compare_at_price).toLocaleString("es-MX", { style: "currency", currency: "MXN" })}</span>`
+                  : "";
+
+              const tagPills = [
+                `<span class="pill">${escapeHtml(p.category)}</span>`,
+                p.vendor
+                  ? `<span class="pill">${escapeHtml(p.vendor)}</span>`
+                  : "",
+                availability,
+              ]
+                .filter(Boolean)
+                .join("");
+
+              return `
+        <div class="card">
+          <a class="cardLink" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">
+            ${img}
+            <div class="content">
+              <div class="title">${escapeHtml(p.title)}</div>
+              <div class="price">${escapeHtml(priceText)}${compareText}</div>
+              <div class="meta">${escapeHtml(p.product_type || "")}</div>
+              <div class="tags">${tagPills}</div>
+            </div>
+          </a>
+        </div>
+      `;
+            })
+            .join("");
+        }
+
+        // =========================
+        // Cache (localStorage)
+        // =========================
+        function readCache() {
+          try {
+            const raw = localStorage.getItem(CACHE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (!parsed?.ts || !Array.isArray(parsed?.items)) return null;
+            if (Date.now() - parsed.ts > CACHE_TTL_MS) return null;
+            return parsed.items;
+          } catch {
+            return null;
+          }
+        }
+
+        function writeCache(items) {
+          try {
+            localStorage.setItem(
+              CACHE_KEY,
+              JSON.stringify({ ts: Date.now(), items }),
+            );
+          } catch {}
+        }
+
+        function clearCache() {
+          try {
+            localStorage.removeItem(CACHE_KEY);
+          } catch {}
+        }
+
+        // =========================
+        // Fetch
+        // =========================
+        async function fetchJson(url) {
+          const res = await fetch(url, { method: "GET" });
+          if (!res.ok) throw new Error(`HTTP ${res.status} en ${url}`);
+          return res.json();
+        }
+
+        async function loadAllProducts({ force = false } = {}) {
+          setStatus("Cargando productos…");
+          elResults.innerHTML = `<div style="grid-column:1/-1;color:#666;padding:14px">Cargando…</div>`;
+
+          if (!force) {
+            const cached = readCache();
+            if (cached) {
+              allProducts = cached;
+              applyFilter();
+              setStatus(
+                `Cargado desde cache: ${allProducts.length} productos`,
+                "ok",
+              );
+              return;
+            }
+          }
+
+          try {
+            // Trae todas las colecciones en paralelo
+            const promises = ENDPOINTS.map(async (e) => {
+              const data = await fetchJson(e.url);
+              const items = normalizeProducts(data?.products, e.label);
+              return items;
+            });
+
+            const chunks = await Promise.all(promises);
+            const merged = dedupeById(chunks.flat());
+
+            allProducts = merged;
+            writeCache(allProducts);
+
+            applyFilter();
+            setStatus(`Cargado: ${allProducts.length} productos`, "ok");
+          } catch (err) {
+            console.error(err);
+            setStatus(
+              "Error al cargar productos (revisa CORS / conexión).",
+              "bad",
+            );
+            elResults.innerHTML = `
+        <div style="grid-column:1/-1;color:#b00;padding:14px">
+          No se pudieron cargar los productos. Abre la consola para ver el error.
+        </div>
+      `;
+          }
+        }
+
+        // =========================
+        // Search/Filter
+        // =========================
+        function applyFilter() {
+          const q = (elSearch.value || "").trim().toLowerCase();
+
+          if (!q) {
+            filteredProducts = allProducts.slice(0, 200); // evita render infinito (ajusta si quieres)
+            renderCards(filteredProducts);
+            setStatus(
+              `Mostrando ${filteredProducts.length} de ${allProducts.length}`,
+              "ok",
+            );
+            return;
+          }
+
+          const tokens = q.split(/\s+/).filter(Boolean);
+
+          const matches = allProducts.filter((p) => {
+            const hay = [
+              p.title,
+              p.vendor,
+              p.product_type,
+              p.category,
+              ...(p.tags || []),
+            ]
+              .join(" ")
+              .toLowerCase();
+
+            return tokens.every((t) => hay.includes(t));
+          });
+
+          filteredProducts = matches.slice(0, 400);
+          renderCards(filteredProducts);
+          setStatus(
+            `Resultados: ${matches.length} (mostrando ${filteredProducts.length})`,
+            "ok",
+          );
+        }
+
+        // =========================
+        // Export CSV
+        // =========================
+        function csvEscape(value) {
+          const s = String(value ?? "");
+          // Si contiene coma, comillas o saltos de línea => envolver en comillas y escapar comillas dobles
+          if (/[",\n\r]/.test(s)) return `"${s.replaceAll('"', '""')}"`;
+          return s;
+        }
+
+        function buildCsv(rows) {
+          const headers = [
+            "id",
+            "title",
+            "vendor",
+            "product_type",
+            "category",
+            "price",
+            "compare_at_price",
+            "available",
+            "url",
+            "image",
+            "tags",
+          ];
+
+          const lines = [];
+          lines.push(headers.join(","));
+
+          for (const p of rows) {
+            const line = [
+              p.id,
+              p.title,
+              p.vendor,
+              p.product_type,
+              p.category,
+              p.price,
+              p.compare_at_price,
+              p.available,
+              p.url,
+              p.image,
+              (p.tags || []).join("|"),
+            ]
+              .map(csvEscape)
+              .join(",");
+
+            lines.push(line);
+          }
+
+          return lines.join("\n");
+        }
+
+        function downloadFile(content, filename, mime) {
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        }
+
+        function exportCsv() {
+          const rows =
+            filteredProducts && filteredProducts.length
+              ? filteredProducts
+              : allProducts;
+          if (!rows || rows.length === 0) {
+            alert("No hay productos para exportar.");
+            return;
+          }
+
+          const csv = buildCsv(rows);
+
+          const now = new Date();
+          const stamp = [
+            now.getFullYear(),
+            String(now.getMonth() + 1).padStart(2, "0"),
+            String(now.getDate()).padStart(2, "0"),
+            "_",
+            String(now.getHours()).padStart(2, "0"),
+            String(now.getMinutes()).padStart(2, "0"),
+          ].join("");
+
+          downloadFile(
+            csv,
+            `fitnessmarket_export_${stamp}.csv`,
+            "text/csv;charset=utf-8;",
+          );
+        }
+
+        // =========================
+        // Events
+        // =========================
+        const onSearch = debounce(applyFilter, 160);
+
+        elSearch.addEventListener("input", onSearch);
+
+        elReload.addEventListener("click", () => {
+          clearCache();
+          loadAllProducts({ force: true });
+        });
+
+        if (elExport) {
+          elExport.addEventListener("click", exportCsv);
+        }
+
+        // =========================
+        // Init
+        // =========================
+        loadAllProducts();
+      })();
+    </script>
+  </body>
+</html>
